@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace TheVestige.Scripts;
+namespace TheVestige.Scripts.Components;
 
 public class NomaiDataStreamRenderer : MonoBehaviour
 {
@@ -21,8 +20,8 @@ public class NomaiDataStreamRenderer : MonoBehaviour
     public bool isTextureVertical = false;
     public bool isEmissionVertical = false;
     
-    protected float _elapsedTime = 0.0f;
-    protected bool _isPulsing = false;
+    private float _elapsedTime = 0.0f;
+    private bool _isPulsing = false;
     
     private static readonly int ELAPSED_TIME_ID = Shader.PropertyToID("_ElapsedTime");
     private static readonly int PULSE_LENGTH_ID = Shader.PropertyToID("_PulseLength");
@@ -45,7 +44,7 @@ public class NomaiDataStreamRenderer : MonoBehaviour
         _renderer.SetPropertyBlock(_block);
     }
 
-    protected virtual void Start()
+    private void Start()
     {
         UpdateMaterialSettings();
     }
@@ -85,7 +84,7 @@ public class NomaiDataStreamRenderer : MonoBehaviour
         UpdateMaterialSettings();
     }
 
-    protected virtual void Update()
+    private void Update()
     {
         if (_renderer == null)
             return;
@@ -100,7 +99,10 @@ public class NomaiDataStreamRenderer : MonoBehaviour
                 if (objects[i] == null)
                     continue;
                 
-                _lineRenderer.SetPosition(i, objects[i].position);
+                _lineRenderer.SetPosition(i, _lineRenderer.useWorldSpace 
+                    ? objects[i].position 
+                    : _lineRenderer.transform.InverseTransformPoint(objects[i].position)
+                );
             }
         }
 

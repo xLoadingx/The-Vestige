@@ -1,4 +1,5 @@
 using System.Collections;
+using TheVestige.Scripts.Components;
 using UnityEngine;
 using static TheVestige.Scripts.TheVestige;
 
@@ -77,6 +78,7 @@ public class DataStreamModule : MonoBehaviour
             _dataStreamPrefab.name = "Data Stream Prefab";
             _dataStreamPrefab.transform.localPosition = Vector3.zero;
             _dataStreamPrefab.transform.localRotation = Quaternion.identity;
+            _dataStreamPrefab.SetActive(false);
             DontDestroyOnLoad(_dataStreamPrefab);
         }
         

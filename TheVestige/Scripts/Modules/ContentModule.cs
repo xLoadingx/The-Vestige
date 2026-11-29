@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using TheVestige.Scripts.Components;
 using UnityEngine;
 using static TheVestige.Scripts.TheVestige;
 
@@ -9,6 +10,7 @@ public class ContentModule : MonoBehaviour
 {
     private AssetBundle _timberHearthBundle;
     private AssetBundle _brittleHollowBundle;
+    private AssetBundle _tempestDunesBundle;
     private AssetBundle _LOCBundle;
 
     private void Awake()
@@ -19,6 +21,7 @@ public class ContentModule : MonoBehaviour
 
         _timberHearthBundle = bundleModule.Load("tv_timberhearth");
         _brittleHollowBundle = bundleModule.Load("tv_brittlehollow");
+        _tempestDunesBundle = bundleModule.Load("tempestdunes");
         _LOCBundle = bundleModule.Load("low_light_observation_chamber");
     }
 
@@ -59,4 +62,21 @@ public class ContentModule : MonoBehaviour
         foreach (var state in tv_brittlehollow.transform.Find("Quantum_Death").GetComponentsInChildren<QuantumState>(true))
             NewHorizons.SpawnSignal(Instance, state.transform.GetChild(1).gameObject, "planets/Audio/TV_QuantumSignal.ogg", "Trail Shard", "Quantum");
     }
-}
+
+    public void OnOtherSceneLoaded(OWScene scene)
+    {
+        if (scene != OWScene.EyeOfTheUniverse)
+            return;
+
+        var tempestDunes = Instantiate(
+            _tempestDunesBundle.LoadAsset<GameObject>("TempestDunes_Body"), 
+            new Vector3(2665.45f, 692.89f, 26.66f), 
+            Quaternion.identity
+        );
+
+        eyeStateModule.TempestDunes_Root = tempestDunes;
+        
+        tempestDunes.FixMaterials();
+        tempestDunes.RegisterSurfaceMaterials();
+    }
+} 

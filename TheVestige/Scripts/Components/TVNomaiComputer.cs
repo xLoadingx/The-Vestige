@@ -5,7 +5,7 @@ using TheVestige.Scripts.LOC;
 using UnityEngine;
 using ExperimentPhase = TheVestige.Scripts.LOC.NTIInfoExperimentController.ExperimentPhase;
 
-namespace TheVestige.Scripts;
+namespace TheVestige.Scripts.Components;
 
 public class TVNomaiComputer : NomaiComputer
 {

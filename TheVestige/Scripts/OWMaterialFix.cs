@@ -3,38 +3,25 @@ using UnityEngine;
 
 namespace TheVestige.Scripts;
 
-// The materials in my unity project seem to not work unless I reapply them
-// from their equivalent runtime materials, *unless* I reselect the shader
+// Honestly this should probably be put into like, base OWML tbh
+// I've seen this feature in so many mods that don't like to use
+// New Horizons for loading bundles and stuff.
 public static class OWMaterialFix
 {
-    private static Material[] _materials;
-
-    public static void RecacheMaterials() => _materials = Resources.FindObjectsOfTypeAll<Material>();
-    
     public static void FixMaterials(this GameObject root)
     {
-        if (_materials == null)
-            return;
-        
         foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
         {
-            var fixedMats = renderer.sharedMaterials;
-
-            foreach (var oldMat in fixedMats)
+            foreach (var material in renderer.sharedMaterials)
             {
-                if (oldMat == null) continue;
-
-                var runtimeMaterial = FindRuntimeVariant(oldMat.shader.name);
-                if (runtimeMaterial != null)
-                    oldMat.shader = runtimeMaterial.shader;
+                if (material == null || material.shader == null) continue;
+                
+                var runtimeShader = Shader.Find(material.shader.name);
+                if (runtimeShader == null) continue;
+            
+                if (material.shader != runtimeShader)
+                    material.shader = runtimeShader;
             }
-
-            renderer.sharedMaterials = fixedMats;
         }
-    }
-
-    private static Material FindRuntimeVariant(string bundledName)
-    {
-        return _materials.FirstOrDefault(m => m?.shader?.name == bundledName);
     }
 }

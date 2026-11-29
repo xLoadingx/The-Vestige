@@ -10,7 +10,11 @@ namespace TheVestige.Scripts;
 
 public static class Log
 {
+    #if DEBUG
     public const bool DEBUG = true;
+    #else
+    public const bool DEBUG = false;
+    #endif
 
     public static void Info(string msg, bool debug = true)
     {
@@ -73,7 +77,8 @@ public class TheVestige : ModBehaviour
         
         // Module Init
 
-        ModuleParentGO ??= new GameObject("[The Vestige] Modules");
+        ModuleParentGO ??= new GameObject("Modules");
+        ModuleParentGO.transform.SetParent(transform);
         DontDestroyOnLoad(ModuleParentGO);
         
         bundleModule ??= new GameObject("Bundle Module").AddComponent<BundleModule>();
@@ -92,15 +97,19 @@ public class TheVestige : ModBehaviour
         
         NewHorizons.GetStarSystemLoadedEvent().AddListener((starSystem) =>
         {
-            OWMaterialFix.RecacheMaterials();
-            
             contentModule.OnStarSystemLoaded(starSystem);
             dataStreamModule.OnStarSystemLoaded(starSystem);
             localizationModule.OnStarSystemLoaded(starSystem);
             eyeStateModule.OnStarSystemLoaded(starSystem);
             eyeStateModule.ResetState();
         });
-        
+
+        LoadManager.OnCompleteSceneLoad += (_, to) =>
+        {
+            contentModule.OnOtherSceneLoaded(to);
+            eyeStateModule.ResetState();
+        };
+
         // -----------
     }
 }

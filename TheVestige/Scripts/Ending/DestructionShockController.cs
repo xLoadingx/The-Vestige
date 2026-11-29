@@ -27,10 +27,7 @@ public class DestructionShockController : MonoBehaviour
         _shockLayerBlock = new MaterialPropertyBlock();
         GlobalMessenger.AddListener("OnDestroyUniverse", OnDestroyUniverse);
         
-        if (_shockLayer == null)
-            return;
-
-        _shockLayer.enabled = false;
+        _shockLayer?.enabled = false;
     }
 
     public void OnDestroy()
@@ -67,7 +64,7 @@ public class DestructionShockController : MonoBehaviour
         _shockLayerBlock.SetFloat(_Length, _shockLayerTrailLength);
         _shockLayerBlock.SetFloat(_Flare, _shockLayerTrailFlare);
         _shockLayerBlock.SetFloat(_TrailFade, fadeValue);
-        _shockLayerBlock.SetFloat(_GradientLerp, 0f); // Alright?? Idk this is just in the original
+        _shockLayerBlock.SetFloat(_GradientLerp, 0f);
         _shockLayerBlock.SetVector(_MainTex_ST, textureST);
         _shockLayer.SetPropertyBlock(_shockLayerBlock);
     }

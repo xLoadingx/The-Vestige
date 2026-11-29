@@ -1,3 +1,4 @@
+using TheVestige.Scripts.Modules;
 using UnityEngine;
 
 namespace TheVestige.Scripts.Ending;

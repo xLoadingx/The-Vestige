@@ -1,30 +1,32 @@
+using System;
 using TheVestige.Scripts.Ending;
 using UnityEngine;
 using static TheVestige.Scripts.TheVestige;
 
 namespace TheVestige.Scripts.Modules;
 
+public enum VestigeEyeState
+{
+    None,
+    Exploration,
+    Destruction
+}
+
 public class EyeStateModule : MonoBehaviour
 {
-    public enum VestigeEyeState
-    {
-        None,
-        Exploration,
-        Destruction
-    }
-
     // Might have a transition state in the future, not sure yet
-    public static readonly EyeState PreviousUniverse = (EyeState)45;
+    public const EyeState PreviousUniverse = (EyeState)45;
 
     private AssetBundle _eyeSceneBundle;
     
     private EyeDestructionController _eyeDestructionController;
-    
-    private VestigeEyeState _currentState = VestigeEyeState.None;
+
+    public VestigeEyeState CurrentState { get; private set => OnVestigeEyeStateChanged(value); } = VestigeEyeState.None;
+    public GameObject TempestDunes_Root;
 
     public void Awake()
     {
-        GlobalMessenger<EyeState>.AddListener("EyeStateChanged", OnEyeStateChanged);
+        GlobalMessenger<EyeState>.AddListener("EyeStateChanged", OnBaseEyeStateChanged);
 
         _eyeSceneBundle = bundleModule.Load("tv_eyescene");
     }
@@ -45,11 +47,36 @@ public class EyeStateModule : MonoBehaviour
     
     public void ResetState()
     {
-        _currentState = VestigeEyeState.None;
+        CurrentState = VestigeEyeState.None;
     }
 
-    private void OnEyeStateChanged(EyeState state)
+    private void OnBaseEyeStateChanged(EyeState state)
     {
-        _currentState = state == PreviousUniverse ? VestigeEyeState.Exploration : VestigeEyeState.None;
+        if (state == PreviousUniverse)
+            CurrentState = VestigeEyeState.Exploration;
+
+        CurrentState = VestigeEyeState.None;
+        
+        // Depends on where you go after Tempest Dunes
+        // right now it just ends the game so this is
+        // technically unnecessary
+        if (state == EyeState.Observatory)
+            Locator.GetFlashlight().enabled = true;
+    }
+
+    private void OnVestigeEyeStateChanged(VestigeEyeState state)
+    {
+        switch (state)
+        {
+            case VestigeEyeState.Exploration:
+            {
+                // Enable quantum collapsing of the light pillars
+                TempestDunes_Root.transform.Find("Sector_TempestDunes/DetailPatches_TD/Light_Pillars").gameObject.SetActive(true);
+                
+                Locator.GetFlashlight().TurnOff();
+                Locator.GetFlashlight().enabled = false;
+                break;
+            };
+        }
     }
 }

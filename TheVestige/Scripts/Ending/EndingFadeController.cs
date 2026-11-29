@@ -79,6 +79,8 @@ public class EndingFadeController : MonoBehaviour
             _titleText.CrossFadeAlpha(0f, 2f, true);
         } else if (Time.time >= _toTitleScreenTime)
         {
+            PlayerData._currentGameSave.warpedToTheEye = false;
+            PlayerData.SaveCurrentGame();
             LoadManager.LoadScene(OWScene.TitleScreen);
         }
     }

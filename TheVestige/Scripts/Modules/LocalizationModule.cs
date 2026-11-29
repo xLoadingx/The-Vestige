@@ -9,6 +9,11 @@ using static TheVestige.Scripts.TheVestige;
 
 namespace TheVestige.Scripts.Modules;
 
+// The reason I made an entire localization module myself
+// instead of just using NH is because NH does not detect
+// my bundled Nomai text as I very much dislike creating
+// it with json. Also, I like using static keys instead of
+// an unstable version of the same sentence lol.
 public class LocalizationModule : MonoBehaviour
 {
     private Dictionary<string, string> _englishTranslations = new();

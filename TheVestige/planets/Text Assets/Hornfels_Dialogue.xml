@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DialogueTree>
+    <NameField>Hornfels</NameField>
+    <DialogueNode>
+        <Name>Curator13</Name>
+        <DialogueOptionsList>
+            <DialogueOption>
+                <RequiredPersistentCondition>TH_READQUANTUMPLACARD</RequiredPersistentCondition>
+                <Text>Can I have a signalscope?</Text>
+                <DialogueTarget>Signalscope_Needed</DialogueTarget>
+            </DialogueOption>
+        </DialogueOptionsList>
+    </DialogueNode>
+    <DialogueNode>
+        <Name>Signalscope_Needed</Name>
+        <Dialogue>
+            <Page>A signalscope? Well, you've already got one of those, hatchling!</Page>
+            <Page>At any rate, if you're interested in investigating those rocks, I encourage you take another listen.</Page>
+            <Page>There's still quite a lot we don't understand about those things!</Page>
+        </Dialogue>
+        <DialogueTarget>Curator13</DialogueTarget>
+    </DialogueNode>
+</DialogueTree>

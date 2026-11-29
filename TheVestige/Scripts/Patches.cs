@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using HarmonyLib;
+using TheVestige.Scripts.Modules;
 using UnityEngine;
 using static TheVestige.Scripts.TheVestige;
 
 namespace TheVestige.Scripts;
 
-public class Patches
+public static class Patches
 {
     public const float OPCFireDelay = 1.2f;
 
@@ -21,7 +22,7 @@ public class Patches
         }
     }
     
-    /// Overrides NH translations with my own localization module
+    // Overrides NH translations with my own localization module
     [HarmonyPatch(typeof(ShipLogFact), nameof(ShipLogFact.GetText))]
     public static class ShipLogFact_GetText_Patch
     {
@@ -33,6 +34,27 @@ public class Patches
                 return;
 
             __result = localizationModule.GetTranslation($"{id}:Text", __instance._text);
+        }
+    }
+    
+    // Fixes heat damage effects not working inside Tempest Dunes (though still keeps damage off)
+    [HarmonyPatch(typeof(PlayerAudioController), nameof(PlayerAudioController.UpdateHazardDamage))]
+    public static class PlayerAudioController_UpdateHazardDamage_Patch
+    {
+        public static void Prefix(ref float damage, HazardDetector hazardDetector)
+        {
+            if (PlayerState.IsInsideTheEye() && eyeStateModule.CurrentState == VestigeEyeState.Exploration)
+                damage = hazardDetector.GetNetDamagePerSecond() * Time.deltaTime;
+        }
+    }
+
+    [HarmonyPatch(typeof(HazardDetector), nameof(HazardDetector.IsInvulnerable))]
+    public static class HazardDetector_IsInvulnerable_Patch
+    {
+        public static void Postfix(ref bool __result)
+        {
+            if (PlayerState.IsInsideTheEye() && eyeStateModule.CurrentState == VestigeEyeState.Exploration)
+                __result = false;
         }
     }
 }
