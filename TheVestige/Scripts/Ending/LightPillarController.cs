@@ -11,6 +11,8 @@ namespace TheVestige.Scripts.Ending;
 
 public class LightPillarController : MonoBehaviour
 {
+    // These little color palettes need probabilities or something
+    // because there aint no way I got orange 8 times in a row.
     [SerializeField] private ColorPalette _colorPalette;
     [SerializeField] private bool _useRandomColor = true;
     [SerializeField, ColorUsage(true, true)] private Color _color = Color.white;
@@ -58,5 +60,6 @@ public class LightPillarController : MonoBehaviour
     public void Start()
     {
         SetColor();
+        
     }
 }

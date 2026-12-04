@@ -56,10 +56,7 @@
         </None>
     </ItemGroup>
     <ItemGroup>
-      <None Remove="Resources\quantumshardthing" />
-      <None Remove="Resources\timelineendtest" />
-      <None Remove="Resources\nomaigatewaytest" />
-      <None Remove="Resources\void" />
+      <ProjectReference Include="..\ERROR.OuterWilds.Common\ERROR.OuterWilds.Common.csproj" />
     </ItemGroup>
     <Target Name="PostBuild" AfterTargets="PostBuildEvent">
       <Exec Command="xcopy /y &quot;$(TargetPath)&quot; &quot;$(UnityDllsDir)&quot;" />

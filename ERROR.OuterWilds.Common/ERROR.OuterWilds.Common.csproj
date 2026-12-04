@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net48</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Copyright>Copyright © 2026 ERROR</Copyright>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+        <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
+        <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+        <NoWarn>MSB3270</NoWarn>
+        <DebugType>portable</DebugType>
+        <RootNamespace>ERROR.OuterWilds.Common</RootNamespace>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="OWML" Version="2.15.1"/>
+        <PackageReference Include="OuterWildsGameLibs" Version="1.1.15.1018"/>
+    </ItemGroup>
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+        <Exec Command="xcopy /y &quot;$(TargetPath)&quot; &quot;$(UnityDllsDir)&quot;" />
+    </Target>
+</Project>

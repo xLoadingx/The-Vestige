@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
-using static TheVestige.Scripts.TheVestige;
 
-namespace TheVestige.Scripts.Modules;
+namespace ERROR.OuterWilds.Common.Modules;
 
-public class BundleModule : MonoBehaviour
+public class BundleModule : Module
 {
     public Dictionary<string, AssetBundle> loadedBundles = new();
 
@@ -15,18 +14,18 @@ public class BundleModule : MonoBehaviour
         if (loadedBundles.TryGetValue(path, out var bundle))
             return bundle;
         
-        bundle = Instance.ModHelper.Assets.LoadBundle(path);
+        bundle = Mod.ModHelper.Assets.LoadBundle(path);
 
         if (bundle == null)
             return null;
         
-        Log.Info($"Loaded bundle | {path}");
+        Log.Info(Mod, $"Loaded bundle | {path}");
 
         loadedBundles.Add(path, bundle);
         
         // Modification streams
         
-        localizationModule.RegisterLocalizationFrom(bundle);
+        GetModule<LocalizationModule>()?.RegisterLocalizationFrom(bundle);
         
         // --------------------
         

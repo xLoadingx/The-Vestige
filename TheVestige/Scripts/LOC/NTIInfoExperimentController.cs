@@ -137,7 +137,7 @@ public class NTIInfoExperimentController : MonoBehaviour
             {
                 PhaseTimer += Time.deltaTime;
                 
-                if (_window.GetOpenFraction() >= 0.99f && !_timelineObliterationManager.effectStarted)
+                if (_window.GetOpenFraction() >= 0.99f && !_timelineObliterationManager._effectStarted)
                     _timelineObliterationManager.BeginTimelineObliteration();
                 
                 break;

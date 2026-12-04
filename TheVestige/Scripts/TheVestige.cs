@@ -1,45 +1,18 @@
-﻿using System.Linq;
+﻿using System;
+using System.IO;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
-using OWML.Common;
 using OWML.ModHelper;
 using TheVestige.Scripts.Modules;
+using ERROR.OuterWilds.Common;
+using ERROR.OuterWilds.Common.Modules;
+using OWML.Common;
 using UnityEngine;
+using UnityEngine.Events;
+using Module = ERROR.OuterWilds.Common.Modules.Module;
 
 namespace TheVestige.Scripts;
-
-public static class Log
-{
-    #if DEBUG
-    public const bool DEBUG = true;
-    #else
-    public const bool DEBUG = false;
-    #endif
-
-    public static void Info(string msg, bool debug = true)
-    {
-        if (!DEBUG && debug)
-            return;
-        
-        TheVestige.Instance.ModHelper.Console.WriteLine(msg, MessageType.Info);
-    } 
-    
-    public static void Warning(string msg, bool debug = true)
-    {
-        if (!DEBUG && debug)
-            return;
-        
-        TheVestige.Instance.ModHelper.Console.WriteLine(msg, MessageType.Warning);
-    }
-
-    public static void Error(string msg, bool debug = true)
-    {
-        if (!DEBUG && debug)
-            return;
-        
-        TheVestige.Instance.ModHelper.Console.WriteLine(msg, MessageType.Error);
-    }
-}
 
 public class TheVestige : ModBehaviour
 {
@@ -49,21 +22,22 @@ public class TheVestige : ModBehaviour
     
     // Modules
     
-    public static GameObject ModuleParentGO;
-    
     public static DataStreamModule dataStreamModule;
     public static BundleModule bundleModule;
     public static LocalizationModule localizationModule;
     public static ContentModule contentModule;
     public static EyeStateModule eyeStateModule;
+    public static DeveloperCommentaryModule developerCommentaryModule;
     
     // Other
     
     public static bool AstralCodecInstalled;
+    public static event Action<IModConfig> OnConfigurationChanged;
 
     public void Awake()
     {
         Instance = this;
+        Common.Initialize();
     }
 
     public void Start()
@@ -76,40 +50,31 @@ public class TheVestige : ModBehaviour
         AstralCodecInstalled = NewHorizons.GetInstalledAddons().Contains("Walker.AstralCodex");
         
         // Module Init
+        
+        bundleModule ??= Module.Add<BundleModule>(this);
 
-        ModuleParentGO ??= new GameObject("Modules");
-        ModuleParentGO.transform.SetParent(transform);
-        DontDestroyOnLoad(ModuleParentGO);
-        
-        bundleModule ??= new GameObject("Bundle Module").AddComponent<BundleModule>();
-        localizationModule ??= new GameObject("Localization Module").AddComponent<LocalizationModule>();
-        dataStreamModule ??= new GameObject("Data Stream Module").AddComponent<DataStreamModule>();
-        contentModule ??= new GameObject("Content Module").AddComponent<ContentModule>();
-        eyeStateModule ??= new GameObject("Eye State Module").AddComponent<EyeStateModule>();
-        
-        dataStreamModule.transform.SetParent(ModuleParentGO.transform);
-        bundleModule.transform.SetParent(ModuleParentGO.transform);
-        localizationModule.transform.SetParent(ModuleParentGO.transform);
-        contentModule.transform.SetParent(ModuleParentGO.transform);
-        eyeStateModule.transform.SetParent(ModuleParentGO.transform);
-        
-        // Hooks
-        
-        NewHorizons.GetStarSystemLoadedEvent().AddListener((starSystem) =>
+        if (localizationModule == null)
         {
-            contentModule.OnStarSystemLoaded(starSystem);
-            dataStreamModule.OnStarSystemLoaded(starSystem);
-            localizationModule.OnStarSystemLoaded(starSystem);
-            eyeStateModule.OnStarSystemLoaded(starSystem);
-            eyeStateModule.ResetState();
-        });
+            localizationModule = Module.Add<LocalizationModule>(this);
+            
+            localizationModule.Initialize(Path.Combine(
+                ModHelper.Manifest.ModFolderPath,
+                "planets",
+                "Text Assets"
+            ));
+        }
+        
+        dataStreamModule ??= Module.Add<DataStreamModule>(this);
+        contentModule ??= Module.Add<ContentModule>(this);
+        eyeStateModule ??= Module.Add<EyeStateModule>(this);
+        developerCommentaryModule ??= Module.Add<DeveloperCommentaryModule>(this);
+        
+        foreach (var module in GetComponents<Module>())
+            module.Initialize();
+    }
 
-        LoadManager.OnCompleteSceneLoad += (_, to) =>
-        {
-            contentModule.OnOtherSceneLoaded(to);
-            eyeStateModule.ResetState();
-        };
-
-        // -----------
+    public override void Configure(IModConfig config)
+    {
+        OnConfigurationChanged?.Invoke(config);
     }
 }

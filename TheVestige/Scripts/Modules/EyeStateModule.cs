@@ -1,7 +1,6 @@
-using System;
+using ERROR.OuterWilds.Common.Modules;
 using TheVestige.Scripts.Ending;
 using UnityEngine;
-using static TheVestige.Scripts.TheVestige;
 
 namespace TheVestige.Scripts.Modules;
 
@@ -12,7 +11,7 @@ public enum VestigeEyeState
     Destruction
 }
 
-public class EyeStateModule : MonoBehaviour
+public class EyeStateModule : Module
 {
     // Might have a transition state in the future, not sure yet
     public const EyeState PreviousUniverse = (EyeState)45;
@@ -24,16 +23,17 @@ public class EyeStateModule : MonoBehaviour
     public VestigeEyeState CurrentState { get; private set => OnVestigeEyeStateChanged(value); } = VestigeEyeState.None;
     public GameObject TempestDunes_Root;
 
-    public void Awake()
+    public override void Initialize()
     {
         GlobalMessenger<EyeState>.AddListener("EyeStateChanged", OnBaseEyeStateChanged);
 
-        _eyeSceneBundle = bundleModule.Load("tv_eyescene");
+        _eyeSceneBundle = GetModule<BundleModule>().Load("tv_eyescene");
     }
 
-    // Temp: TESTING
-    public void OnStarSystemLoaded(string systemName)
+    public override void OnStarSystemLoaded(string systemName)
     {
+        ResetState();
+        
         _eyeDestructionController = Instantiate(_eyeSceneBundle.LoadAsset<GameObject>("Destruction Skybox")).GetComponent<EyeDestructionController>();
         Instantiate(_eyeSceneBundle.LoadAsset<GameObject>("VestigeFadeScreenCanvas"));
         
@@ -43,6 +43,9 @@ public class EyeStateModule : MonoBehaviour
         
         _eyeDestructionController.GetComponent<SkyboxRenderer>().enabled = true;
     }
+
+    public override void OnOtherSceneLoaded(OWScene oldScene, OWScene newScene) => ResetState();
+
     // ------
     
     public void ResetState()

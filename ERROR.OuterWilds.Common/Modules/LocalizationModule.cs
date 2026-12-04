@@ -1,52 +1,68 @@
-using System;
-using System.Collections;
+﻿using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
 using Newtonsoft.Json;
 using UnityEngine;
-using static TheVestige.Scripts.TheVestige;
 
-namespace TheVestige.Scripts.Modules;
+namespace ERROR.OuterWilds.Common.Modules;
 
-// The reason I made an entire localization module myself
-// instead of just using NH is because NH does not detect
-// my bundled Nomai text as I very much dislike creating
-// it with json. Also, I like using static keys instead of
-// an unstable version of the same sentence lol.
-public class LocalizationModule : MonoBehaviour
+/// <summary>
+/// Module that localizes local text assets.
+/// <para>
+/// Any bundle must explicitly contain the text assets
+/// that require localization.
+/// </para>
+/// <para>
+/// SourceName = XML filename without extension.
+/// Dialogue page and option indices are zero-based.
+/// </para>
+/// <list type="bullet">
+/// <item>Nomai: SourceName:TextBlockID</item>
+/// <item>NPC Dialogue: SourceName:NodeName:Page:Index</item>
+/// <item>Player Option: SourceName:NodeName:Option:Index</item>
+/// <item>Ship log entry: EntryID:Name</item>
+/// <item>Explore fact: FactID:Text</item>
+/// <item>Rumor fact: RumorID:Text</item>
+/// <item>Alternative text: FactID:AltText</item>
+/// <item>Rumor name: RumorID:RumorName</item>
+/// </list>
+/// </summary>
+public class LocalizationModule : Module
 {
     private Dictionary<string, string> _englishTranslations = new();
     private Dictionary<string, string> _currentTranslations = new();
 
-    private TextTranslation translation;
+    private TextTranslation _translation;
+    private string _textAssetsPath;
     
-    private readonly string TextAssetsPath = Path.Combine(
-        Instance.ModHelper.Manifest.ModFolderPath,
-        "planets",
-        "Text Assets"
-    );
-    
-    public void Awake()
+    internal HashSet<string> _shipLogFactIDs = [];
+
+    public void Initialize(string textAssetsPath)
     {
+        _textAssetsPath = textAssetsPath;
+        
         _englishTranslations = LoadTranslation(TextTranslation.Language.ENGLISH);
         _currentTranslations = LoadTranslation(TextTranslation.Get().GetLanguage());
         
-        translation = TextTranslation.Get();
+        _translation = TextTranslation.Get();
         
-        RegisterLocalizationFrom(TextAssetsPath);
+        RegisterLocalizationFrom(_textAssetsPath);
         
-        translation.OnLanguageChanged += () => StartCoroutine(OnLanguageChanged());
+        _translation.OnLanguageChanged += () => StartCoroutine(OnLanguageChanged());
     }
 
-    public void OnStarSystemLoaded(string starSystem)
+    public void OnEnable() => Patches._localizationInstances.Add(this);
+    public void OnDisable() => Patches._localizationInstances.Remove(this);
+
+    public override void OnStarSystemLoaded(string starSystem)
     {
         StartCoroutine(OnLanguageChanged());
     }
     
     public void RegisterNomaiText(XmlDocument document, string sourceName)
     {
-        if (translation?.m_table == null)
+        if (_translation?.m_table == null)
             return;
 
         int count = 0;
@@ -61,17 +77,17 @@ public class LocalizationModule : MonoBehaviour
             if (!string.IsNullOrEmpty(text))
             {
                 string value = GetTranslation(translationKey, text);
-                translation.m_table.Insert(text, value);
+                _translation.m_table.Insert(text, value);
                 count++;
             }
         }
         
-        Log.Info($"Registered {count} Nomai Text translations from {sourceName}");
+        Log.Info(Mod, $"Registered {count} Nomai Text translations from {sourceName}");
     }
 
     public void RegisterShipLog(XmlDocument document, string sourceName)
     {
-        if (translation?.m_table == null)
+        if (_translation?.m_table == null)
             return;
 
         int count = 0;
@@ -79,7 +95,7 @@ public class LocalizationModule : MonoBehaviour
         foreach (XmlNode entry in document.SelectNodes("AstroObjectEntry/Entry"))
             count += RegisterShipLogEntry(entry);
         
-        Log.Info($"Registered {count} Ship Log translations from {sourceName}");
+        Log.Info(Mod, $"Registered {count} Ship Log translations from {sourceName}");
     }
 
     public int RegisterShipLogEntry(XmlNode entry)
@@ -97,7 +113,7 @@ public class LocalizationModule : MonoBehaviour
         // InsertShipLog refuses to replace existing entries
         // NH already places my translations in there, but I need to
         // replace that.
-        translation.m_table.theShipLogTable[entryName] = translatedName;
+        _translation.m_table.theShipLogTable[entryName] = translatedName;
         count++;
 
         foreach (XmlNode fact in entry.SelectNodes("ExploreFact"))
@@ -109,17 +125,17 @@ public class LocalizationModule : MonoBehaviour
             if (string.IsNullOrEmpty(factID))
                 continue;
             
-            Patches._shipLogFactIDs.Add(factID);
+            _shipLogFactIDs.Add(factID);
 
             if (!string.IsNullOrEmpty(factText))
             {
-                translation.m_table.theShipLogTable[entryName + factText] = GetTranslation($"{factID}:Text", factText);
+                _translation.m_table.theShipLogTable[entryName + factText] = GetTranslation($"{factID}:Text", factText);
                 count++;
             }
 
             if (!string.IsNullOrEmpty(altFactText))
             {
-                translation.m_table.theShipLogTable[entryName + altFactText] = GetTranslation($"{factID}:AltText", altFactText);
+                _translation.m_table.theShipLogTable[entryName + altFactText] = GetTranslation($"{factID}:AltText", altFactText);
                 count++;
             }
         }
@@ -134,23 +150,23 @@ public class LocalizationModule : MonoBehaviour
             if (string.IsNullOrEmpty(rumorID))
                 continue;
             
-            Patches._shipLogFactIDs.Add(rumorID);
+            _shipLogFactIDs.Add(rumorID);
 
             if (!string.IsNullOrEmpty(rumorText))
             {
-                translation.m_table.theShipLogTable[entryName + rumorText] = GetTranslation($"{rumorID}:Text", rumorText);
+                _translation.m_table.theShipLogTable[entryName + rumorText] = GetTranslation($"{rumorID}:Text", rumorText);
                 count++;
             }
 
             if (!string.IsNullOrEmpty(altRumorText))
             {
-                translation.m_table.theShipLogTable[entryName + altRumorText] = GetTranslation($"{rumorID}:AltText", altRumorText);
+                _translation.m_table.theShipLogTable[entryName + altRumorText] = GetTranslation($"{rumorID}:AltText", altRumorText);
                 count++;
             }
 
             if (!string.IsNullOrEmpty(rumorName))
             {
-                translation.m_table.theShipLogTable[rumorName] = GetTranslation($"{rumorID}:RumorName", rumorName);
+                _translation.m_table.theShipLogTable[rumorName] = GetTranslation($"{rumorID}:RumorName", rumorName);
                 count++;
             }
         }
@@ -161,7 +177,7 @@ public class LocalizationModule : MonoBehaviour
         return count;
     }
 
-    public int RegisterDialogue(XmlDocument document, string sourceName)
+    public void RegisterDialogue(XmlDocument document, string sourceName)
     {
         int count = 0;
 
@@ -183,9 +199,10 @@ public class LocalizationModule : MonoBehaviour
                     string text = page.InnerText;
                     string key = $"{sourceName}:{dialogueName}:Page:{pageCount}";
 
-                    translation.m_table.theTable[dialogueName + text] = GetTranslation(key, text);
+                    _translation.m_table.theTable[dialogueName + text.Trim()] = GetTranslation(key, text);
 
                     pageCount++;
+                    count++;
                 }
 
                 // Player dialogue options
@@ -195,14 +212,15 @@ public class LocalizationModule : MonoBehaviour
                     string text = option.SelectSingleNode("Text")?.InnerText;
                     string key = $"{sourceName}:{dialogueName}:Option:{optionCount}";
                     
-                    translation.m_table.theTable[nameField + dialogueName + text] = GetTranslation(key, text);
+                    _translation.m_table.theTable[nameField + dialogueName + text.Trim()] = GetTranslation(key, text);
 
                     optionCount++;
+                    count++;
                 }
             }
         }
 
-        return count;
+        Log.Info(Mod, $"Registered {count} Dialogue translations from {sourceName}");
     }
 
     public void RegisterLocalizationFrom(string path)
@@ -272,7 +290,7 @@ public class LocalizationModule : MonoBehaviour
 
         if (fileName == null)
         {
-            Log.Error($"Unknown or untranslated language: {language.ToString()} | Defaulting to English", false);
+            Log.Error(Mod, $"Unknown or untranslated language: {language.ToString()} | Defaulting to English", false);
             fileName = "english.json";
         }
 
@@ -280,14 +298,14 @@ public class LocalizationModule : MonoBehaviour
         // requires me to use an ENITRE DIFFERENT folder
         // for its localization qwp
         string path = Path.Combine(
-            Instance.ModHelper.Manifest.ModFolderPath,
+            Mod.ModHelper.Manifest.ModFolderPath,
             "translations (actual ones)",
             fileName
         );
 
         if (!File.Exists(path))
         {
-            Log.Error($"Translation file for language {language.ToString()} not found.", false);
+            Log.Error(Mod, $"Translation file for language {language.ToString()} not found.", false);
             return new();
         }
 
@@ -314,15 +332,19 @@ public class LocalizationModule : MonoBehaviour
         // For NH language change
         yield return null;
         
-        Log.Info("Loaded new Language");
+        Log.Info(Mod, "Loaded new Language");
         
         _currentTranslations.Clear();
 
         _currentTranslations = LoadTranslation(TextTranslation.Get().GetLanguage());
 
-        foreach (var bundle in bundleModule.loadedBundles.Values)
-            RegisterLocalizationFrom(bundle: bundle);
+        BundleModule bundleModule;
+        if ((bundleModule = GetModule<BundleModule>()) != null)
+        {
+            foreach (var bundle in bundleModule.loadedBundles.Values)
+                RegisterLocalizationFrom(bundle: bundle);
+        }
         
-        RegisterLocalizationFrom(TextAssetsPath);
+        RegisterLocalizationFrom(_textAssetsPath);
     }
 }

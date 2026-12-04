@@ -1,11 +1,12 @@
 using System.Collections;
+using ERROR.OuterWilds.Common.Modules;
 using TheVestige.Scripts.Components;
 using UnityEngine;
 using static TheVestige.Scripts.TheVestige;
 
 namespace TheVestige.Scripts.Modules;
 
-public class DataStreamModule : MonoBehaviour
+public class DataStreamModule : Module
 {
     private float _nextProbeStreamTime = 0f;
 
@@ -23,19 +24,17 @@ public class DataStreamModule : MonoBehaviour
     private NomaiDataStreamRenderer _ProbeToPTM_Stream;
     private NomaiDataStreamRenderer _PTMToATP_Stream;
 
-    public void Awake()
+    public override void Initialize()
     {
         // Hooks
-        
         GlobalMessenger.AddListener("SunExploded", OnSunExploded);
         
         // Bundle loading
-        
-        _nomDataStream = bundleModule.Load("nomdataprobe");
-        _titleScreenBundle = bundleModule.Load("tv_titlescreen");
+        _nomDataStream = GetModule<BundleModule>().Load("nomdataprobe");
+        _titleScreenBundle = GetModule<BundleModule>().Load("tv_titlescreen");
     }
     
-    public void OnTitleScreenLoaded()
+    public override void OnTitleScreenLoaded()
     {
         var dataStreamTitle = Instantiate(_titleScreenBundle.LoadAsset<GameObject>("DataStreamRing_TitleScreen Variant"));
         _titleScreenStream = dataStreamTitle.GetComponent<NomaiDataStreamRenderer>();
@@ -55,13 +54,13 @@ public class DataStreamModule : MonoBehaviour
         var dataStreamTesseract = Instantiate(_titleScreenStream.gameObject, tesseract.transform);
         dataStreamTesseract.transform.localScale = new Vector3(386.666f, -386.666f, 4470);
         dataStreamTesseract.transform.localRotation = Quaternion.Euler(90, 0, 0);
-        dataStreamTesseract.transform.localPosition = new Vector3(0, 1, 0);
+        dataStreamTesseract.transform.localPosition = Vector3.zero;
         dataStreamTesseract.name = "Tesseract Data Stream";
             
         _tesseractStream = dataStreamTesseract.GetComponent<NomaiDataStreamRenderer>();
     }
 
-    public void OnStarSystemLoaded(string systemName)
+    public override void OnStarSystemLoaded(string systemName)
     {
         if (systemName != "SolarSystem")
             return;
@@ -90,6 +89,7 @@ public class DataStreamModule : MonoBehaviour
         // Ash Twin Project to Orbital Probe Cannon (sends command to fire probe)
         
         var ATPToOPC_Stream_GO = Instantiate(_dataStreamPrefab, _DataStreamParentGO.transform);
+        ATPToOPC_Stream_GO.SetActive(true);
         ATPToOPC_Stream_GO.name = "Data Stream ATP to OPC";
 
         _ATPToOPC_Stream = ATPToOPC_Stream_GO.GetComponent<NomaiDataStreamRenderer>();
@@ -110,6 +110,7 @@ public class DataStreamModule : MonoBehaviour
         // Probe to Probe Tracking Module between End Times and when the sun explodes (probe data)
         
         var ProbeToPTM_Stream_GO = Instantiate(_dataStreamPrefab, _DataStreamParentGO.transform);
+        ProbeToPTM_Stream_GO.SetActive(true);
         ProbeToPTM_Stream_GO.name = "Data Stream Probe to PTM";
         
         _ProbeToPTM_Stream = ProbeToPTM_Stream_GO.GetComponent<NomaiDataStreamRenderer>();
@@ -124,6 +125,7 @@ public class DataStreamModule : MonoBehaviour
         // Probe Tracking Module to ATP (after sun explodes to send probe data to Ash Twin Project)
         
         var PTMToATP_Stream_GO = Instantiate(_dataStreamPrefab, _DataStreamParentGO.transform);
+        PTMToATP_Stream_GO.SetActive(true);
         PTMToATP_Stream_GO.name = "Data Stream PTM to ATP";
         
         _PTMToATP_Stream = PTMToATP_Stream_GO.GetComponent<NomaiDataStreamRenderer>();

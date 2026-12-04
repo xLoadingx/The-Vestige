@@ -1,8 +1,7 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace TheVestige.Scripts.Components;
+namespace ERROR.OuterWilds.Common.Components;
 
 public static class RegisterExtension
 {

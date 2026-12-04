@@ -57,4 +57,15 @@ public static class Patches
                 __result = false;
         }
     }
+
+    [HarmonyPatch(typeof(RotateTransform), nameof(RotateTransform.Update))]
+    public static class RotateTransform_Update_Patch
+    {
+        public static void Prefix(RotateTransform __instance)
+        {
+            if (Time.timeScale != 0f) return;
+
+            __instance._localRotation *= Quaternion.AngleAxis(__instance._degreesPerSecond * Time.unscaledDeltaTime, __instance._localAxis);
+        }
+    }
 }

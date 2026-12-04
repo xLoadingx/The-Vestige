@@ -3,6 +3,13 @@
 ---
 
 ## The Vestige
-Uhh I don't know what to write here right now so have a cat:
+For the design process, canon lore, and some other goodies, you can read the notes for this mod I wrote [here](https://github.com/xLoadingx/The-Vestige-Notes) (don't read until you've finished the mod!)
 
-<img width="512" height="390" alt="images-removebg-preview" src="https://github.com/user-attachments/assets/ec4381dc-a8c6-48ca-8e25-bad6f03f12ad" />
+Anyway, I don't know what else to write so have a cat:  
+<img width="512" height="390" alt="Kitty cat" src="https://github.com/user-attachments/assets/ec4381dc-a8c6-48ca-8e25-bad6f03f12ad" />
+
+---
+
+# AI Usage
+
+## This story was made with zero AI usage.

@@ -1,4 +1,12 @@
 {
   "$schema": "https://raw.githubusercontent.com/ow-mods/owml/master/schemas/config_schema.json",
-  "enabled": true
+  "enabled": true,
+  "settings": {
+    "DeveloperCommentary": {
+      "title": "Developer Commentary",
+      "tooltip": "Allows you to view commentary from MEE on various aspects of the mod around certain places. Find them using the frequency on your signalscope! Please finish the mod before enabling this.",
+      "type": "toggle",
+      "value": false
+    }
+  }
 }

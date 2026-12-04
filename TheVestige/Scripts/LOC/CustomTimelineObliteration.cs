@@ -1,3 +1,4 @@
+using ERROR.OuterWilds.Common;
 using UnityEngine;
 
 namespace TheVestige.Scripts.LOC;
@@ -13,19 +14,19 @@ public class CustomTimelineObliteration : MonoBehaviour
         FILL_ROOM = 3,
     }
     
-    [SerializeField] private TimelineObliterationEffect[] voidCrackEffectList;
+    [SerializeField] private TimelineObliterationEffect[] _voidCrackEffectList;
     
-    [SerializeField] private float timeToCrackEffect = 0.6f;
-    [SerializeField] private float timeToFillEffect = 8.7f;
+    [SerializeField] private float _timeToCrackEffect = 0.6f;
+    [SerializeField] private float _timeToFillEffect = 8.7f;
     
-    [SerializeField] private OWAudioSource voidCrackAudioSource;
+    [SerializeField] private OWAudioSource _voidCrackAudioSource;
 
-    private Effect[] triggeredEffects = new Effect[3];
+    private Effect[] _triggeredEffects = new Effect[3];
 
-    public bool effectStarted;
+    internal bool _effectStarted;
 
-    private float totalEffectTime;
-    private float totalCrackTime;
+    private float _totalEffectTime;
+    private float _totalCrackTime;
     
     private int completedCracks;
 
@@ -33,40 +34,45 @@ public class CustomTimelineObliteration : MonoBehaviour
     
     public Material fillRoomMaterial;
 
-    private bool hasPlayedShadowAudio;
-    private bool hasPlayedCrackAudio;
+    private bool _hasPlayedShadowAudio;
+    private bool _hasPlayedCrackAudio;
 
     public AudioClip fillRoomClip;
 
+    private void Start()
+    {
+        ResetTimelineObliteration();
+    }
+
     private void Update()
     {
-        if (effectStarted)
+        if (_effectStarted)
         {
-            totalEffectTime += Time.deltaTime;
+            _totalEffectTime += Time.unscaledDeltaTime;
                 
-            if (!hasPlayedShadowAudio && totalEffectTime >= 1f)
+            if (!_hasPlayedShadowAudio && _totalEffectTime >= 1f)
             {
-                voidCrackAudioSource.PlayOneShot(AudioType.TimelineEndEffect_Shadow);
-                hasPlayedShadowAudio = true;
+                _voidCrackAudioSource.PlayOneShot(AudioType.TimelineEndEffect_Shadow);
+                _hasPlayedShadowAudio = true;
             }
-            if (!hasPlayedCrackAudio && totalEffectTime > timeToCrackEffect + 2f)
+            if (!_hasPlayedCrackAudio && _totalEffectTime > _timeToCrackEffect + 2f)
             {
-                voidCrackAudioSource.PlayOneShot(AudioType.TimelineEndEffect_Cracks);
-                hasPlayedCrackAudio = true;
+                _voidCrackAudioSource.PlayOneShot(AudioType.TimelineEndEffect_Cracks);
+                _hasPlayedCrackAudio = true;
             }
-            if (totalEffectTime > timeToCrackEffect && triggeredEffects[1] == Effect.NONE)
+            if (_totalEffectTime > _timeToCrackEffect && _triggeredEffects[1] == Effect.NONE)
             {
                 TriggerCrackEffect();
             }
-            if (totalEffectTime > timeToFillEffect)
+            if (_totalEffectTime > _timeToFillEffect)
             {
-                if (triggeredEffects[2] == Effect.NONE)
+                if (_triggeredEffects[2] == Effect.NONE)
                 {
-                    triggeredEffects[2] = Effect.FILL_ROOM;
-                    voidCrackAudioSource.PlayOneShot(fillRoomClip);
+                    _triggeredEffects[2] = Effect.FILL_ROOM;
+                    _voidCrackAudioSource.PlayOneShot(fillRoomClip);
                 }
 
-                float elapsed = totalEffectTime - (timeToFillEffect + 0.6f);
+                float elapsed = _totalEffectTime - (_timeToFillEffect + 0.6f);
                 float progress = Mathf.Clamp01(elapsed / 0.2f);
                 fillRoomMaterial.SetFloat("_Progression", progress);
             }
@@ -75,35 +81,36 @@ public class CustomTimelineObliteration : MonoBehaviour
 
     public void BeginTimelineObliteration()
     {
-        effectStarted = true;
+        _effectStarted = true;
 
         if (voidShadowEffect != null)
         {
-            triggeredEffects[0] = Effect.VOID_SHADOW;
-            voidCrackAudioSource.transform.parent = voidShadowEffect.transform;
+            _triggeredEffects[0] = Effect.VOID_SHADOW;
+            _voidCrackAudioSource.transform.parent = voidShadowEffect.transform;
             voidShadowEffect.PlayEffect();
-            voidCrackAudioSource.transform.localPosition = Vector3.zero;
+            _voidCrackAudioSource.transform.localPosition = Vector3.zero;
+            _voidCrackAudioSource.GetAudioSource().velocityUpdateMode = AudioVelocityUpdateMode.Dynamic;
         }
     }
 
     // Debug
     public void ResetTimelineObliteration()
     {
-        effectStarted = false;
+        _effectStarted = false;
 
-        totalEffectTime = 0f;
-        totalCrackTime = 0f;
+        _totalEffectTime = 0f;
+        _totalCrackTime = 0f;
         completedCracks = 0;
 
-        hasPlayedShadowAudio = false;
-        hasPlayedCrackAudio = false;
+        _hasPlayedShadowAudio = false;
+        _hasPlayedCrackAudio = false;
 
-        for (int i = 0; i < triggeredEffects.Length; i++)
-            triggeredEffects[i] = Effect.NONE;
+        for (int i = 0; i < _triggeredEffects.Length; i++)
+            _triggeredEffects[i] = Effect.NONE;
         
         fillRoomMaterial.SetFloat("_Progression", 0f);
 
-        foreach (var voidCrack in voidCrackEffectList)
+        foreach (var voidCrack in _voidCrackEffectList)
         {
             voidCrack.OnCrackEffectComplete -= OnCrackEffectComplete;
 
@@ -121,19 +128,19 @@ public class CustomTimelineObliteration : MonoBehaviour
     
     private void TriggerCrackEffect()
     {
-        triggeredEffects[1] = Effect.WORLD_CRACKS;
+        _triggeredEffects[1] = Effect.WORLD_CRACKS;
         completedCracks = 0;
-        totalCrackTime = 0f;
+        _totalCrackTime = 0f;
         
-        foreach (var voidCrack in voidCrackEffectList)
+        foreach (var voidCrack in _voidCrackEffectList)
         {
-            if (voidCrack.effectTime > totalCrackTime)
+            if (voidCrack.effectTime > _totalCrackTime)
             {
-                totalCrackTime = voidCrack.effectTime;
+                _totalCrackTime = voidCrack.effectTime;
             }
         }
         
-        foreach (var voidCrack in voidCrackEffectList)
+        foreach (var voidCrack in _voidCrackEffectList)
         {
             voidCrack.OnCrackEffectComplete += OnCrackEffectComplete;
             voidCrack.transform.SetParent(voidShadowEffect.transform);
@@ -145,9 +152,9 @@ public class CustomTimelineObliteration : MonoBehaviour
     private void OnCrackEffectComplete()
     {
         completedCracks++;
-        if (completedCracks == voidCrackEffectList.Length)
+        if (completedCracks == _voidCrackEffectList.Length)
         {
-            foreach (var voidCrack in voidCrackEffectList)
+            foreach (var voidCrack in _voidCrackEffectList)
             {
                 voidCrack.OnCrackEffectComplete -= OnCrackEffectComplete;
             }

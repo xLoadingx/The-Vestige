@@ -1,31 +1,31 @@
-using System.Collections.Generic;
-using System.Linq;
+using ERROR.OuterWilds.Common.Components;
+using ERROR.OuterWilds.Common.Modules;
 using TheVestige.Scripts.Components;
 using UnityEngine;
 using static TheVestige.Scripts.TheVestige;
 
 namespace TheVestige.Scripts.Modules;
 
-public class ContentModule : MonoBehaviour
+public class ContentModule : Module
 {
     private AssetBundle _timberHearthBundle;
     private AssetBundle _brittleHollowBundle;
     private AssetBundle _tempestDunesBundle;
     private AssetBundle _LOCBundle;
 
-    private void Awake()
+    public override void Initialize()
     {
-        NewHorizons.GetAllTitleScreensLoadedEvent().AddListener(dataStreamModule.OnTitleScreenLoaded);
-        
         // Bundle loading
 
-        _timberHearthBundle = bundleModule.Load("tv_timberhearth");
-        _brittleHollowBundle = bundleModule.Load("tv_brittlehollow");
-        _tempestDunesBundle = bundleModule.Load("tempestdunes");
-        _LOCBundle = bundleModule.Load("low_light_observation_chamber");
+        _timberHearthBundle = GetModule<BundleModule>().Load("tv_timberhearth");
+        _brittleHollowBundle = GetModule<BundleModule>().Load("tv_brittlehollow");
+        _tempestDunesBundle = GetModule<BundleModule>().Load("tempestdunes");
+        _LOCBundle = GetModule<BundleModule>().Load("low_light_observation_chamber");
+        
+        OnConfigurationChanged += developerCommentaryModule.OnConfigChanged;
     }
 
-    public void OnStarSystemLoaded(string systemName)
+    public override void OnStarSystemLoaded(string systemName)
     {
         if (systemName != "SolarSystem")
             return;
@@ -37,6 +37,7 @@ public class ContentModule : MonoBehaviour
         tv_timberHearth.SetActive(false);
         
         tv_timberHearth.FixMaterials();
+        tv_timberHearth.RegisterAllCommentary(developerCommentaryModule);
         
         foreach (var receiver in tv_timberHearth.GetComponentsInChildren<InteractReceiver>())
             receiver.EnableInteraction();
@@ -63,7 +64,7 @@ public class ContentModule : MonoBehaviour
             NewHorizons.SpawnSignal(Instance, state.transform.GetChild(1).gameObject, "planets/Audio/TV_QuantumSignal.ogg", "Trail Shard", "Quantum");
     }
 
-    public void OnOtherSceneLoaded(OWScene scene)
+    public override void OnOtherSceneLoaded(OWScene _, OWScene scene)
     {
         if (scene != OWScene.EyeOfTheUniverse)
             return;
@@ -78,5 +79,6 @@ public class ContentModule : MonoBehaviour
         
         tempestDunes.FixMaterials();
         tempestDunes.RegisterSurfaceMaterials();
+        tempestDunes.RegisterAllCommentary(developerCommentaryModule);
     }
 } 
