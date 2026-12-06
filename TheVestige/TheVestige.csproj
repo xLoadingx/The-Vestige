@@ -58,6 +58,11 @@
     <ItemGroup>
       <ProjectReference Include="..\ERROR.OuterWilds.Common\ERROR.OuterWilds.Common.csproj" />
     </ItemGroup>
+    <ItemGroup>
+      <Reference Include="NewHorizons">
+        <HintPath>C:\Users\bella\AppData\Roaming\OuterWildsModManager\OWML\Mods\xen.NewHorizons\NewHorizons.dll</HintPath>
+      </Reference>
+    </ItemGroup>
     <Target Name="PostBuild" AfterTargets="PostBuildEvent">
       <Exec Command="xcopy /y &quot;$(TargetPath)&quot; &quot;$(UnityDllsDir)&quot;" />
     </Target>

@@ -55,7 +55,7 @@ public class DeveloperCommentaryCrystal : MonoBehaviour
     {
         _materialPropertyBlock = new MaterialPropertyBlock();
         
-        DialogueTree ??= GetComponentInChildren<CharacterDialogueTree>();
+        DialogueTree ??= GetComponentInChildren<CharacterDialogueTree>(true);
 
         DialogueTree.OnEndConversation += OnEndConversation;
         DialogueTree.OnAdvancePage += OnAdvancePage;

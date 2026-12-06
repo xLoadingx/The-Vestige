@@ -17,5 +17,18 @@
   "Dev_Introduction:Commentary:Page:0": "Thanks for playing The Vestige!\n\nYou can find these crystals around the solar system (and the Eye) using your signalscope to read what I had to complain about at the moment. Oh, and other things, I guess.",
   "Dev_OriginalHologram:Commentary:Page:0": "I had quite a few ideas for the experiments found within the Expansion of the Low-Light Observation Chamber.\n\nOne of them being the Final Experiment, specifically.",
   "Dev_OriginalHologram:Commentary:Page:1": "This cube here represented one of the Nomai's many holograms and I decided a good use of that would be to showcase the localized area of spacetime they had created.\n\nThe distorted area in the middle represents a mass (such as the Shard), and glitched out when the paradox occured.",
-  "Dev_OriginalHologram:Commentary:Page:2": "The whole reason I scrapped is basically because I didn't think it looked good and was visually cluttered. And I didn't feel like trying to make it look any better.\n\nI felt as though the paradox effect itself was cool enough without an explanation for it."
+  "Dev_OriginalHologram:Commentary:Page:2": "The whole reason I scrapped is basically because I didn't think it looked good and was visually cluttered. And I didn't feel like trying to make it look any better.\n\nI felt as though the paradox effect itself was cool enough without an explanation for it.",
+  "TV_QuantumVariation:QuantumPlacard:Page:0": "These strange rocks found throughout the solar system all appear to give off the same unique signal.",
+  "TV_QuantumVariation:QuantumPlacard:Page:1": "However, our signalscope picked up a slightly different version of this signal coming from Brittle Hollow.",
+  "TV_QuantumVariation:QuantumPlacard:Page:2": "The source of this variation is suspected to be another one of these rock shards, though it is unknown.",
+  "QuantumPlaque_EYE:QuantumFragment_NoReadPlacard:Page:0": "These rocks found throughout the solar system all exhibited the same strange behavior, but it was ultimately never explored.",
+  "QuantumPlaque_EYE:QuantumFragment_NoSignal:Page:0": "All quantum objects in the solar system released the same signal except for one on Brittle Hollow.",
+  "QuantumPlaque_EYE:QuantumFragment_NoSignal:Page:1": "We never investigated the source of this unusual signal, despite having many opportunities to do so.",
+  "QuantumPlaque_EYE:QuantumFragment_FoundSignal:Page:0": "All quantum objects in the solar system released the same signal except for one on Brittle Hollow.",
+  "QuantumPlaque_EYE:QuantumFragment_Unexplained:Page:0": "All quantum objects in the solar system released the same signal except for one on Brittle Hollow.",
+  "QuantumPlaque_EYE:QuantumFragment_Unexplained:Page:1": "The signal came from a unique quantum fragment found beside a dead Nomai, though why they were carrying it ultimately went unexplored.",
+  "QuantumPlaque_EYE:QuantumFragment_RanLOCExperiment:Page:0": "The properties that the shard it was associated with had later allowed the Nomai to manipulate information, giving them access to new technologies.",
+  "QuantumPlaque_EYE:Quantum_Fragment_ATP:Page:0": "With the combination of what the shard had given them and the negative time interval, the Ash Twin Project was proposed and constructed as a combination of these technologies.",
+  "QuantumPlaque_EYE:QuantumFragment_SixthVertex:Page:0": "After the Sun Station failed, the Nomai reconciled in an attempt to find a way to use the shard's research in order to power the Ash Twin Project.",
+  "QuantumPlaque_EYE:QuantumFragment_SixthVertex:Page:1": "A Nomai proposed the idea of bringing a fragment of the Shard to the Southern Observatory, but they never ended up finishing their journey."
 }

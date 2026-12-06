@@ -37,10 +37,14 @@ public class DeveloperCommentaryModule : Module
         else
         {
             PlayerData.ForgetFrequency(DeveloperFrequency);
-            var scopey = Locator.GetPlayerBody().GetComponentInChildren<Signalscope>(true);
             
-            if (scopey.GetFrequencyFilter() == DeveloperFrequency)
-                scopey.SelectFrequency(SignalFrequency.Traveler);
+            Mod.ModHelper.Events.Unity.RunWhen(() => Locator.GetPlayerBody() != null, () =>
+            {
+                var scopey = Locator.GetPlayerBody().GetComponentInChildren<Signalscope>(true);
+            
+                if (scopey.GetFrequencyFilter() == DeveloperFrequency)
+                    scopey.SelectFrequency(SignalFrequency.Traveler);
+            });
         }
     }
 

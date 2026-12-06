@@ -1,4 +1,5 @@
 using ERROR.OuterWilds.Common.Modules;
+using NewHorizons.External;
 using TheVestige.Scripts.Ending;
 using UnityEngine;
 
@@ -20,14 +21,23 @@ public class EyeStateModule : Module
     
     private EyeDestructionController _eyeDestructionController;
 
-    public VestigeEyeState CurrentState { get; private set => OnVestigeEyeStateChanged(value); } = VestigeEyeState.None;
+    public VestigeEyeState CurrentState
+    {
+        get;
+        set
+        {
+            field = value;
+            OnVestigeEyeStateChanged(value);
+        }
+    } = VestigeEyeState.None;
+    
     public GameObject TempestDunes_Root;
 
     public override void Initialize()
     {
         GlobalMessenger<EyeState>.AddListener("EyeStateChanged", OnBaseEyeStateChanged);
 
-        _eyeSceneBundle = GetModule<BundleModule>().Load("tv_eyescene");
+        _eyeSceneBundle = GetModule<BundleModule>().Load("tv_eyeoftheuniverse");
     }
 
     public override void OnStarSystemLoaded(string systemName)
@@ -55,16 +65,38 @@ public class EyeStateModule : Module
 
     private void OnBaseEyeStateChanged(EyeState state)
     {
-        if (state == PreviousUniverse)
-            CurrentState = VestigeEyeState.Exploration;
-
-        CurrentState = VestigeEyeState.None;
+        CurrentState = state == PreviousUniverse ? VestigeEyeState.Exploration : VestigeEyeState.None;
         
-        // Depends on where you go after Tempest Dunes
-        // right now it just ends the game so this is
-        // technically unnecessary
         if (state == EyeState.Observatory)
-            Locator.GetFlashlight().enabled = true;
+        {
+            bool fragmentFound = NewHorizonsData.KnowsSignal("Trail Shard");
+            // Change when the Sixth Vertex dialogue is added
+            bool sixthVertexProposal = PlayerData.GetPersistentCondition("[SOUTHERN OBSERVATORY FRAGMENT PROPOSAL]");
+            
+            DialogueConditionManager.SharedInstance.SetConditionState(
+                "TV_QUANTUM_SIGNAL_UNEXPLORED",
+                PlayerData.GetPersistentCondition("TH_READQUANTUMPLACARD") && !fragmentFound
+            );
+            
+            DialogueConditionManager.SharedInstance.SetConditionState(
+                "TV_QUANTUM_SIGNAL_FOUND",
+                fragmentFound && sixthVertexProposal);
+            
+            DialogueConditionManager.SharedInstance.SetConditionState(
+                "TV_QUANTUM_FRAGMENT_UNEXPLAINED", 
+                fragmentFound && !sixthVertexProposal
+            );
+            
+            DialogueConditionManager.SharedInstance.SetConditionState("TV_QUANTUM_SIGNAL_FOUND", fragmentFound);
+            
+            GameObject.Find("EyeOfTheUniverse_Body/Sector_EyeOfTheUniverse/Sector_Observatory").SetActive(true);
+
+            var quantumGroveEndlessTrigger = GameObject.Find(
+                "EyeOfTheUniverse_Body/Sector_EyeOfTheUniverse/Sector_Observatory/Volumes_Observatory/EndlessReturnVolume/EntrywayTrigger (1)"
+            ).GetComponent<EntrywayTrigger>();
+            
+            quantumGroveEndlessTrigger.SetActivation(false);
+        }
     }
 
     private void OnVestigeEyeStateChanged(VestigeEyeState state)
@@ -73,11 +105,13 @@ public class EyeStateModule : Module
         {
             case VestigeEyeState.Exploration:
             {
+                // Disable observatory endless volume.
+                GameObject.Find("EyeOfTheUniverse_Body/Sector_EyeOfTheUniverse/Sector_Observatory").SetActive(false);
+                
                 // Enable quantum collapsing of the light pillars
                 TempestDunes_Root.transform.Find("Sector_TempestDunes/DetailPatches_TD/Light_Pillars").gameObject.SetActive(true);
                 
-                Locator.GetFlashlight().TurnOff();
-                Locator.GetFlashlight().enabled = false;
+                Locator.GetFlashlight().TurnOn();
                 break;
             };
         }

@@ -10,7 +10,8 @@ public class ContentModule : Module
 {
     private AssetBundle _timberHearthBundle;
     private AssetBundle _brittleHollowBundle;
-    private AssetBundle _tempestDunesBundle;
+    private AssetBundle _emberTwinBundle;
+    private AssetBundle _eyeOfTheUniverseBundle;
     private AssetBundle _LOCBundle;
 
     public override void Initialize()
@@ -19,7 +20,8 @@ public class ContentModule : Module
 
         _timberHearthBundle = GetModule<BundleModule>().Load("tv_timberhearth");
         _brittleHollowBundle = GetModule<BundleModule>().Load("tv_brittlehollow");
-        _tempestDunesBundle = GetModule<BundleModule>().Load("tempestdunes");
+        _emberTwinBundle = GetModule<BundleModule>().Load("tv_embertwin");
+        _eyeOfTheUniverseBundle = GetModule<BundleModule>().Load("tv_eyeoftheuniverse");
         _LOCBundle = GetModule<BundleModule>().Load("low_light_observation_chamber");
         
         OnConfigurationChanged += developerCommentaryModule.OnConfigChanged;
@@ -59,9 +61,19 @@ public class ContentModule : Module
         tv_brittlehollow.transform.localRotation = Quaternion.Euler(-27.58f, 210.858f, -21.824f);
 
         tv_brittlehollow.FixMaterials();
-
+        
         foreach (var state in tv_brittlehollow.transform.Find("Quantum_Death").GetComponentsInChildren<QuantumState>(true))
             NewHorizons.SpawnSignal(Instance, state.transform.GetChild(1).gameObject, "planets/Audio/TV_QuantumSignal.ogg", "Trail Shard", "Quantum");
+        
+        // ------------------------------------------------------------------------------------------------------------------------
+
+        var emberTwin = Locator.GetAstroObject(AstroObject.Name.CaveTwin);
+        
+        var tv_emberTwin = Instantiate(_emberTwinBundle.LoadAsset<GameObject>("TV_EmberTwin"), emberTwin.gameObject.transform);
+        tv_emberTwin.transform.localPosition = Vector3.zero;
+        tv_emberTwin.transform.localRotation = Quaternion.identity;
+        
+        tv_emberTwin.FixMaterials();
     }
 
     public override void OnOtherSceneLoaded(OWScene _, OWScene scene)
@@ -70,7 +82,7 @@ public class ContentModule : Module
             return;
 
         var tempestDunes = Instantiate(
-            _tempestDunesBundle.LoadAsset<GameObject>("TempestDunes_Body"), 
+            _eyeOfTheUniverseBundle.LoadAsset<GameObject>("TempestDunes_Body"), 
             new Vector3(2665.45f, 692.89f, 26.66f), 
             Quaternion.identity
         );
@@ -80,5 +92,14 @@ public class ContentModule : Module
         tempestDunes.FixMaterials();
         tempestDunes.RegisterSurfaceMaterials();
         tempestDunes.RegisterAllCommentary(developerCommentaryModule);
+
+        var quantumExhibit = Instantiate(
+            _eyeOfTheUniverseBundle.LoadAsset<GameObject>("TV_QuantumGrove_Eye"),
+            GameObject.Find("EyeOfTheUniverse_Body/Sector_EyeOfTheUniverse/Sector_Observatory/Geo_Observatory/ObservatoryPivot/Observatory_Interior/Interior_Exhibits").transform
+        );
+        
+        quantumExhibit.FixMaterials();
+        quantumExhibit.RegisterSurfaceMaterials();
+        quantumExhibit.RegisterAllCommentary(developerCommentaryModule);
     }
 } 

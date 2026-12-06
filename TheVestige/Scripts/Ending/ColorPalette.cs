@@ -11,13 +11,14 @@ public static class ColorExtensions
     public static Color Normalize(this Color color)
     {
         float max = Max(color.r, color.g, color.b);
-        float exposure = Log(max / 0.75f, 2f);
-        
-        color.r /= Pow(2f, exposure);
-        color.g /= Pow(2f, exposure);
-        color.b /= Pow(2f, exposure);
+        float scale = 0.75f / max;
 
-        return color;
+        return new Color(
+            color.r * scale,
+            color.g * scale,
+            color.b * scale,
+            color.a
+        );
     }
 }
 

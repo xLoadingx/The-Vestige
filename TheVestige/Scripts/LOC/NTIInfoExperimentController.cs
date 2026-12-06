@@ -48,7 +48,7 @@ public class NTIInfoExperimentController : MonoBehaviour
     {
         int rand = Random.Range(0, _shard._socketList.Count);
 
-        if (_shard._visibleInProbeSnapshot)
+        if (_shard.IsLockedByProbeSnapshot())
             FutureShardState = _shard._socketList.IndexOf(_shard._occupiedSocket);
         else
             FutureShardState = rand;
