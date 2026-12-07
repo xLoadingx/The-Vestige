@@ -1,3 +1,4 @@
+using ERROR.OuterWilds.Common;
 using ERROR.OuterWilds.Common.Components;
 using ERROR.OuterWilds.Common.Modules;
 using TheVestige.Scripts.Components;
@@ -16,14 +17,6 @@ public class ContentModule : Module
 
     public override void Initialize()
     {
-        // Bundle loading
-
-        _timberHearthBundle = GetModule<BundleModule>().Load("tv_timberhearth");
-        _brittleHollowBundle = GetModule<BundleModule>().Load("tv_brittlehollow");
-        _emberTwinBundle = GetModule<BundleModule>().Load("tv_embertwin");
-        _eyeOfTheUniverseBundle = GetModule<BundleModule>().Load("tv_eyeoftheuniverse");
-        _LOCBundle = GetModule<BundleModule>().Load("low_light_observation_chamber");
-        
         OnConfigurationChanged += developerCommentaryModule.OnConfigChanged;
     }
 
@@ -31,6 +24,15 @@ public class ContentModule : Module
     {
         if (systemName != "SolarSystem")
             return;
+        
+        // Bundle loading
+        
+        _timberHearthBundle ??= GetModule<BundleModule>().Load("tv_timberhearth");
+        _brittleHollowBundle ??= GetModule<BundleModule>().Load("tv_brittlehollow");
+        _emberTwinBundle ??= GetModule<BundleModule>().Load("tv_embertwin");
+        _LOCBundle ??= GetModule<BundleModule>().Load("low_light_observation_chamber");
+        
+        // -------------------------------------------------------------------------------------
         
         var timberHearth = Locator.GetAstroObject(AstroObject.Name.TimberHearth);
   
@@ -50,8 +52,6 @@ public class ContentModule : Module
         tv_LOC.transform.localPosition = new Vector3(-134.5f, 41.2f, 210.2104f);
         tv_LOC.transform.localRotation = Quaternion.Euler(-2.147f, -126.498f, -82.146f);
         
-        tv_LOC.FixMaterials();
-        
         // ------------------------------------------------------------------------------------------------------------------------
 
         var brittleHollow = Locator.GetAstroObject(AstroObject.Name.BrittleHollow);
@@ -59,8 +59,9 @@ public class ContentModule : Module
         var tv_brittlehollow = Instantiate(_brittleHollowBundle.LoadAsset<GameObject>("NOM_Fragment_Area"), brittleHollow.gameObject.transform);
         tv_brittlehollow.transform.localPosition = new Vector3(-1.689968f, 280.773f, 106.2336f);
         tv_brittlehollow.transform.localRotation = Quaternion.Euler(-27.58f, 210.858f, -21.824f);
-
+        
         tv_brittlehollow.FixMaterials();
+        tv_brittlehollow.RegisterAllCommentary(developerCommentaryModule);
         
         foreach (var state in tv_brittlehollow.transform.Find("Quantum_Death").GetComponentsInChildren<QuantumState>(true))
             NewHorizons.SpawnSignal(Instance, state.transform.GetChild(1).gameObject, "planets/Audio/TV_QuantumSignal.ogg", "Trail Shard", "Quantum");
@@ -74,12 +75,15 @@ public class ContentModule : Module
         tv_emberTwin.transform.localRotation = Quaternion.identity;
         
         tv_emberTwin.FixMaterials();
+        tv_emberTwin.RegisterAllCommentary(developerCommentaryModule);
     }
 
     public override void OnOtherSceneLoaded(OWScene _, OWScene scene)
     {
         if (scene != OWScene.EyeOfTheUniverse)
             return;
+        
+        _eyeOfTheUniverseBundle ??= GetModule<BundleModule>().Load("tv_eyeoftheuniverse");
 
         var tempestDunes = Instantiate(
             _eyeOfTheUniverseBundle.LoadAsset<GameObject>("TempestDunes_Body"), 
