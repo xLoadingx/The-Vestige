@@ -1,5 +1,4 @@
 using OWML.ModHelper;
-using TheVestige;
 using UnityEngine;
 
 namespace ERROR.OuterWilds.Common.Modules;

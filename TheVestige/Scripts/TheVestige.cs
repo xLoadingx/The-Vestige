@@ -28,6 +28,7 @@ public class TheVestige : ModBehaviour
     public static ContentModule contentModule;
     public static EyeStateModule eyeStateModule;
     public static DeveloperCommentaryModule developerCommentaryModule;
+    public static CreditsModule creditsModule;
     
     // Other
     
@@ -62,6 +63,16 @@ public class TheVestige : ModBehaviour
                 "planets",
                 "Text Assets"
             ));
+        }
+
+        if (creditsModule == null)
+        {
+            creditsModule = Module.Add<CreditsModule>(this);
+
+            var creditsPath = Path.Combine(ModHelper.Manifest.ModFolderPath, "planets", "Text Assets", "credits.xml");
+            var credits = File.ReadAllText(creditsPath);
+            
+            creditsModule.Initialize(new TextAsset(credits), false);
         }
         
         dataStreamModule ??= Module.Add<DataStreamModule>(this);

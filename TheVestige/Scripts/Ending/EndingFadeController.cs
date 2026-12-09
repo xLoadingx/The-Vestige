@@ -81,7 +81,7 @@ public class EndingFadeController : MonoBehaviour
         {
             PlayerData._currentGameSave.warpedToTheEye = false;
             PlayerData.SaveCurrentGame();
-            LoadManager.LoadScene(OWScene.TitleScreen);
+            LoadManager.LoadScene(OWScene.Credits_Fast);
         }
     }
 

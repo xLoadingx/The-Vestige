@@ -8,12 +8,10 @@ public static class Common
 
     public static void Initialize()
     {
-        if (!_initialized)
+        if (_initialized)
             return;
         
         new Harmony("ERROR.OuterWilds.Common").PatchAll(typeof(Common).Assembly);
-        
-        // Hooks
         
         _initialized = true;
     }

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Credits>
+    <section name="CreditsFast" credits-type="Fast">
+        <section name="FastScrollSection"  type="Scroll" scrollDuration="60" spacing="12" width="1590">
+            
+            <layout type="SingleColumnScrollCentered">
+                <title>The Vestige</title>
+                <spacer height="200"/>
+                
+                <heading>Created by</heading>
+                <title>ERROR</title>
+                <spacer height="60"/>
+                
+                Programming
+                Worldbuilding &amp; Narrative Design
+                Writing
+                Game &amp; Level Design
+                Visual Development
+                Technical Art
+                Music &amp; Sound Design
+                
+                <spacer height="240"/>
+            </layout>
+            
+            <layout type="SingleColumnScrollCentered">
+                <title height="122">Special Thanks</title>
+                <spacer height="60"/>
+                
+                <heading>Heliostudy</heading>
+                For technical inspiration and being a cool mod (really impressed you all made that in two weeks)
+                
+                <spacer height="30"/>
+                
+                <heading>Astral Codec</heading>
+                For its huge inspiration and connection to The Vestige
+                
+                <spacer height="120"/>
+                
+                <heading>Ernesto</heading>
+                Fish
+                
+                <spacer height="240"/>
+            </layout>
+            
+            <layout type="SingleColumnScrollCentered">
+                <heading>For sitting around a campfire</heading>
+                <spacer height="60"/>
+                
+                MatsuNoKi
+                Oreotrollturbo
+                Rainstripes
+                
+                <spacer height="240"/>
+            </layout>
+            
+            <layout type="SingleColumnScrollCentered">
+                <title>Mobius Digital</title>
+                
+                For creating the universe(s)
+                that made this project possible.
+                
+                <spacer height="30"/>
+                
+                You guys made an amazing game,
+                and I just want to thank you from the 
+                bottom of my heart for creating it.
+                
+                <spacer height="60"/>
+                
+                <heading>The Outer Wilds Modding Community</heading>
+                <spacer height="240"/>
+            </layout>
+            
+            <layout type="SingleColumnScrollCentered">
+                <spacer height="476"/>
+                
+                <title>Thank you for playing!</title>
+                
+                <spacer height="476"/>
+            </layout>
+        </section>
+    </section>
+    
+    <!-- This is so peak that it lets you do this lol -->
+    <section credits-type="Krazy">
+        <!-- Add Krazy credits later -->
+    </section>
+</Credits>

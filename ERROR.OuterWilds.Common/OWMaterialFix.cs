@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ERROR.OuterWilds.Common.Modules;
 using OWML.Common;
 using UnityEngine;
 

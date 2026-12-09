@@ -1,11 +1,11 @@
-using OWML.Common;
 using System;
 using System.Collections.Generic;
 using System.Xml.Linq;
+using OWML.Common;
 using UnityEngine;
 using UnityEngine.Events;
 
-namespace TheVestige;
+namespace ERROR.OuterWilds.Common;
 
 public interface INewHorizons
 {
